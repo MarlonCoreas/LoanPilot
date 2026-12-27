@@ -18,5 +18,6 @@ export {
 // The scripts that bake text into images and markup need the same date
 // filling the pages use; see app/calendar.ts.
 export { datedCopy } from "../app/calendar";
+export { homeMarkdown, llmsTxt } from "../app/llms";
 export { structuredDataScript } from "../app/seo";
 export { RULES_REVIEWED } from "../app/statutory";

@@ -1,6 +1,6 @@
 import { FAQ } from "./faq";
 import {
-  absoluteUrl, ogImagePath, PAGE_LABELS, PAGE_META, SITE_ORIGIN,
+  absoluteUrl, ogImagePath, PAGE_LABELS, PAGE_META, SITE_ORIGIN, TOOL_PAGES,
   type Lang, type Page, type ToolPage,
 } from "./routes";
 import { reviewedFor } from "./rules";
@@ -134,11 +134,15 @@ function reference(lang: Lang, page: Page): Json {
 }
 
 export function structuredData(lang: Lang, page: Page) {
+  // A page is a calculator only if the route table says it is one. Everything
+  // else that is not the home — the disputed rules, and the pages about the
+  // site itself — is a document.
+  const isTool = (item: Page): item is ToolPage => (TOOL_PAGES as readonly Page[]).includes(item);
   const graph = page === "home"
     ? [organization(), website(lang), faqPage(lang)]
-    : page === "disputed"
-      ? [organization(), website(lang), reference(lang, page), breadcrumbs(lang, page)]
-      : [organization(), website(lang), calculator(lang, page), breadcrumbs(lang, page)];
+    : isTool(page)
+      ? [organization(), website(lang), calculator(lang, page), breadcrumbs(lang, page)]
+      : [organization(), website(lang), reference(lang, page), breadcrumbs(lang, page)];
   return { "@context": "https://schema.org", "@graph": graph };
 }
 

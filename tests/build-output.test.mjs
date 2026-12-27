@@ -4,7 +4,9 @@ import test from "node:test";
 
 import { assumptionFor, disputeFor, unsettledForPage } from "../app/disputes.ts";
 import { FAQ } from "../app/faq.ts";
-import { absoluteUrl, LANGS, OG_CARD, ogImagePath, PAGES, PAGE_META, ROUTES } from "../app/routes.ts";
+import {
+  absoluteUrl, INFO_PAGES, LANGS, OG_CARD, ogImagePath, PAGES, PAGE_META, ROUTES,
+} from "../app/routes.ts";
 import { disputedVersions } from "../app/rules.ts";
 import { OFFICIAL } from "../app/sources.ts";
 import { fillDates, formatYearDay, SITE_DATES } from "../app/calendar.ts";
@@ -231,6 +233,38 @@ test("generates a sitemap that matches the routes actually built", async () => {
   assert.deepEqual([...new Set(stamps)], [RULES_REVIEWED]);
 });
 
+test("publishes the site as plain text for readers that are programs", async () => {
+  const llms = await readFile(new URL("llms.txt", outputRoot), "utf8");
+  assert.match(llms, /^# LoanPilot\n\n> /);
+  // The same contract the sitemap keeps: every route, and no route twice. An
+  // index that misses a page is how an agent concludes the page does not exist.
+  for (const [lang, page] of everyPage) {
+    assert.equal(llms.split(`](${absoluteUrl(lang, page)})`).length, 2, `${lang} ${page}`);
+  }
+  assert.doesNotMatch(llms, /[{}]/, "template syntax reached the published index");
+
+  // The Markdown twin of each home page says what the HTML says: the same
+  // directory of pages and the same answers, word for word.
+  for (const lang of LANGS) {
+    const markdown = await readFile(new URL(`${ROUTES[lang].home.slice(1)}index.md`, outputRoot), "utf8");
+    assert.match(markdown, /^# LoanPilot: /);
+    for (const page of PAGES.filter((item) => item !== "home")) {
+      assert.ok(markdown.includes(`](${absoluteUrl(lang, page)})`), `${lang} ${page}`);
+    }
+    for (const { question, answer } of FAQ[lang]) {
+      assert.ok(markdown.includes(`### ${question}\n\n${answer}\n`), question);
+    }
+  }
+
+  // Which representation a request gets is the server's decision, so the rule
+  // ships with the site; and the Vary header ships with the rule, or a cache
+  // between the two hands a browser the Markdown.
+  const htaccess = await readFile(new URL(".htaccess", outputRoot), "utf8");
+  assert.match(htaccess, /RewriteCond %\{HTTP_ACCEPT\} text\/markdown/);
+  assert.match(htaccess, /Header append Vary "Accept"/);
+  assert.match(htaccess, /Header set Link "<\/llms\.txt>; rel=/);
+});
+
 test("keeps navigation inside the reader's language", async () => {
   for (const [lang, page] of everyPage) {
     const html = await pageHtml(lang, page);
@@ -292,13 +326,13 @@ test("describes every page to search engines with structured data", async () => 
         // The disputed-rules page takes no input and returns no figure, so it
         // is a document and not an application. Describing it with the
         // calculator vocabulary would promise a crawler a sixth calculator.
-        : page === "disputed"
+        : page === "disputed" || INFO_PAGES.includes(page)
           ? ["Organization", "WebSite", "WebPage", "BreadcrumbList"]
           : ["Organization", "WebSite", "WebApplication", "BreadcrumbList"],
       where,
     );
 
-    if (page === "disputed") {
+    if (page === "disputed" || INFO_PAGES.includes(page)) {
       const document = graph[2];
       assert.equal(document.url, absoluteUrl(lang, page), where);
       assert.equal(document.inLanguage, lang, where);

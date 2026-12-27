@@ -1679,6 +1679,11 @@ export const RULE_USAGE: Record<Page, RuleId[]> = {
   // than a list because the page is one too: a rule marked DISPUTED that this
   // entry forgot would be published with somebody else's review date under it.
   disputed: [...new Set(disputedVersions().map(({ rule }) => rule.id as RuleId))],
+  // The pages about the site itself. They quote no figure and apply no rule, so
+  // like the credit calculators they are entitled to no review date.
+  about: [],
+  contact: [],
+  legal: [],
 };
 
 /**
