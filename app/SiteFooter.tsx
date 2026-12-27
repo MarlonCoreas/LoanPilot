@@ -1,5 +1,5 @@
 import { buildStamp } from "./build";
-import { PAGE_LABELS, ROUTES, TOOL_PAGES, type Lang } from "./routes";
+import { INFO_PAGES, PAGE_LABELS, ROUTES, TOOL_PAGES, type Lang } from "./routes";
 import { OFFICIAL } from "./sources";
 
 const copy = {
@@ -46,6 +46,11 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
         <a className="footer-feature" href={ROUTES[lang].disputed}>
           {t.disputed}<small>{t.disputedHint}</small><span>→</span>
         </a>
+        {/* Who makes this, how to reach them and on what terms: the other half
+            of the same promise, and the links a reader — or a program reading
+            on their behalf — looks for before trusting a figure. */}
+        {INFO_PAGES.map((page) =>
+          <a key={page} href={ROUTES[lang][page]}>{PAGE_LABELS[lang][page]}<span>→</span></a>)}
       </nav>
       <nav className="footer-column" aria-label={t.sources}>
         <h2>{t.sources}</h2>

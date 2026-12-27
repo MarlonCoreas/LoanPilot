@@ -105,6 +105,16 @@ export type RuleVersion<T> = {
    * `sources.ts` for what each link actually carries.
    */
   citedThrough?: string;
+  /**
+   * The recorded observation behind a value no document carries.
+   *
+   * A `source` that is a service rather than a text cannot be read: it has to
+   * be exercised. This names the bundle in `app/evidence.ts` holding the inputs
+   * somebody used, what the service printed back, and the captures — so that
+   * "the ministry does this" is a claim a stranger can re-run instead of one
+   * they have to take on faith.
+   */
+  evidence?: string;
   /** The day a human last read this value back against that document. */
   reviewed: string;
   /** What the source does not settle, when it does not settle it. */
@@ -617,6 +627,11 @@ export const aguinaldoCycleStart = rule<YearDay>({
     // printing its dates on every row. The press release it used to point at
     // describes an anticipated payment and never names a period.
     source: "laborService",
+    // El enlace abre el servicio, no una página que enuncie el ciclo: hay que
+    // correrlo para verlo. `app/evidence.ts` guarda los seis casos con sus
+    // entradas exactas y sus capturas, para que eso sea auditable desde afuera
+    // y no dependa de un mensaje de commit.
+    evidence: "mtps-aguinaldo-2026-08",
     reviewed: "2026-08-20",
     status: ["UNSOURCED"],
     note: "UNSOURCED. No text fixes the accrual period, and this is now decided on evidence rather than left open. No article of chapter VII fixes the accrual period, so this was two readings with nothing to choose between them. The MTPS online calculator settles it by PRINTING THE CYCLE: every row it returns carries its period, and they read 12/12/YYYY to 11/12/YYYY. Five post-reform cases run on 20 August 2026 agree, and so does the MTPS settlement statement the suite reconciles against, whose $21.15 bonus line is nineteen days of scale over the thirteen run from 12 December. The calendar year that used to sit here rested on an inference from a press release about the AMOUNT of an anticipated payment, not about its period, and that backing was overstated in this file for as long as it stood."  }],
@@ -700,6 +715,10 @@ export const aguinaldoScaleOnExit = rule<{
     value: { appliedAt: "lastDayWorked", alternativeAt: "cutoff" },
     norm: "Código de Trabajo arts. 197, 198 y 202",
     source: "laborCode",
+    // El texto no dice a qué día se lee la escala; lo que hay es lo que hace el
+    // ministerio, y el caso D del paquete es el construido para separar las dos
+    // lecturas: quince días y no diecinueve.
+    evidence: "mtps-aguinaldo-2026-08",
     reviewed: "2026-08-16",
     status: ["DISPUTED"],
     note: "DISPUTED. Nothing in chapter VII says which day the scale is read at for a contract that ends before the qualifying date. The conservative reading is the figure and the other one is shown beside it on screen and in the exported PDF, with neither claimed to govern.",
@@ -1660,6 +1679,11 @@ export const RULE_USAGE: Record<Page, RuleId[]> = {
   // than a list because the page is one too: a rule marked DISPUTED that this
   // entry forgot would be published with somebody else's review date under it.
   disputed: [...new Set(disputedVersions().map(({ rule }) => rule.id as RuleId))],
+  // The pages about the site itself. They quote no figure and apply no rule, so
+  // like the credit calculators they are entitled to no review date.
+  about: [],
+  contact: [],
+  legal: [],
 };
 
 /**

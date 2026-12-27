@@ -13,7 +13,7 @@ const server = await createServer({
 
 try {
   const {
-    render, alternates, absoluteUrl, LANGS, OG_CARD, OG_LOCALE, ogImagePath, PAGES, PAGE_META,
+    render, alternates, absoluteUrl, homeMarkdown, LANGS, llmsTxt, OG_CARD, OG_LOCALE, ogImagePath, PAGES, PAGE_META,
     ROUTES, RULES_REVIEWED, SITE_ORIGIN, structuredDataScript,
   } = await server.ssrLoadModule("/entry-server.tsx");
 
@@ -126,7 +126,16 @@ try {
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
   await writeFile(new URL("../dist/sitemap.xml", import.meta.url), sitemap);
 
-  console.log(`prerender: ${pages} páginas, 404.html, sitemap con ${LANGS.length * PAGES.length} URLs y ${(totalMarkup / 1024).toFixed(1)} kB de HTML incrustados (${SITE_ORIGIN})`);
+  // The site for a reader that is a program: an index of every page, and the
+  // home of each language as Markdown, which .htaccess serves in place of the
+  // HTML to a request that asks for text/markdown. Both are composed from the
+  // route table and the FAQ (see app/llms.ts), like the sitemap above.
+  await writeFile(new URL("../dist/llms.txt", import.meta.url), llmsTxt());
+  for (const lang of LANGS) {
+    await writeFile(new URL(`../dist${ROUTES[lang].home}index.md`, import.meta.url), homeMarkdown(lang));
+  }
+
+  console.log(`prerender: ${pages} páginas, 404.html, llms.txt, ${LANGS.length} index.md, sitemap con ${LANGS.length * PAGES.length} URLs y ${(totalMarkup / 1024).toFixed(1)} kB de HTML incrustados (${SITE_ORIGIN})`);
 } finally {
   await server.close();
 }

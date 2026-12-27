@@ -3,6 +3,7 @@ import AguinaldoPage from "./AguinaldoPage";
 import AnnualTaxPage from "./AnnualTaxPage";
 import CreditCardPage from "./CreditCardPage";
 import DisputedRulesPage from "./DisputedRulesPage";
+import InfoPage from "./InfoPage";
 import LegalPage from "./LegalPage";
 import NotFound from "./NotFound";
 import OvertimePage from "./OvertimePage";
@@ -24,5 +25,6 @@ export default function App({ pathname }: { pathname: string }) {
   if (page === "withholding") return <LegalPage lang={lang} page="withholding" />;
   if (page === "annualTax") return <AnnualTaxPage lang={lang} />;
   if (page === "disputed") return <DisputedRulesPage lang={lang} />;
+  if (page === "about" || page === "contact" || page === "legal") return <InfoPage lang={lang} page={page} />;
   return <PlatformHome lang={lang} />;
 }

@@ -537,6 +537,16 @@ otro servidor lo ignora sin efectos secundarios, y puede borrarse si no hace
 falta. El resto de la política de seguridad de contenido viaja dentro de
 `index.html`, así que se aplica con independencia del servidor.
 
+Para los lectores que son programas, el build escribe además `llms.txt` (el
+índice del sitio) y un `index.md` junto al `index.html` del inicio de cada
+idioma, compuestos desde la tabla de rutas y las preguntas frecuentes
+(`app/llms.ts`). El `.htaccess` entrega ese Markdown a quien pide
+`Accept: text/markdown` y anuncia `llms.txt` en una cabecera `Link`; ambas
+cosas dependen de Apache y no ocurren en `npm run preview`. En el navegador,
+`app/webmcp.ts` ofrece tres cálculos como herramientas WebMCP cuando
+`navigator.modelContext` existe. No se publica una MCP Server Card porque el
+sitio no tiene servidor MCP.
+
 El build genera también `404.html`, que el `.htaccess` declara con
 `ErrorDocument`. Es un solo archivo para todas las direcciones equivocadas: no
 lleva URL canónica ni alternantes, pide no ser indexado y ofrece las cuatro
