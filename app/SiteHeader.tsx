@@ -1,14 +1,14 @@
 import { LANGS, PAGE_LABELS, ROUTES, TOOL_PAGES, type Lang, type Page } from "./routes";
 
 const labels = {
-  es: { tools: "Herramientas", language: "Idioma", home: "LoanPilot — inicio" },
-  en: { tools: "Tools", language: "Language", home: "LoanPilot — home" },
+  es: { tools: "Herramientas", language: "Idioma" },
+  en: { tools: "Tools", language: "Language" },
 } as const;
 
 export default function SiteHeader({ lang, page }: { lang: Lang; page: Page }) {
   const t = labels[lang];
   return <header className="topbar site-topbar">
-    <a className="brand" href={ROUTES[lang].home} aria-label={t.home}><span>LP</span> LoanPilot</a>
+    <a className="brand" href={ROUTES[lang].home}><span aria-hidden="true">LP</span> LoanPilot</a>
     <nav aria-label={t.tools}>
       {TOOL_PAGES.map((item) => <a
         key={item}

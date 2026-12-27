@@ -29,7 +29,7 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
   return <footer className="site-footer">
     <div className="footer-main">
       <div className="footer-intro">
-        <a className="brand footer-brand" href={ROUTES[lang].home} aria-label="LoanPilot"><span>LP</span> LoanPilot</a>
+        <a className="brand footer-brand" href={ROUTES[lang].home}><span aria-hidden="true">LP</span> LoanPilot</a>
         <p>{t.statement}</p>
         <div className="footer-privacy"><i>✓</i><span><b>{t.private}</b><small>{t.privateText}</small></span></div>
       </div>
